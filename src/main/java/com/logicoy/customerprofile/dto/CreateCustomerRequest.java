@@ -13,29 +13,62 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * It contains only client-facing fields and validation rules.
  * No database or internal fields are exposed here.
  */
-@Schema(description = "Request payload to create a customer")
+@Schema(
+    description = "Request payload to create a customer",
+    example = """
+    {
+      "firstName": "Nayeem",
+      "lastName": "Khan",
+      "email": "nayeem@gmail.com",
+      "mobileNumber": "9876543210",
+      "dateOfBirth": "1999-08-12"
+    }
+    """
+)
 public class CreateCustomerRequest {
 
-    @Schema(description = "Customer first name", example = "Nayeem")
     @NotBlank(message = "First name is required")
+    @Schema(
+        description = "Customer's first name as per official records",
+        example = "Nayeem"
+    )
     private String firstName;
 
-    @Schema(description = "Customer last name", example = "Khan")
     @NotBlank(message = "Last name is required")
+    @Schema(
+        description = "Customer's last name as per official records",
+        example = "Khan"
+    )
     private String lastName;
 
-    @Schema(description = "Customer email address", example = "nayeem@gmail.com")
     @NotBlank(message = "Email is required")
     @Email(message = "Email format is invalid")
+    @Schema(
+        description = "Customer email address (must be unique)",
+        example = "nayeem@gmail.com"
+    )
     private String email;
 
-    @Schema(description = "Customer mobile number", example = "9876543210")
     @NotBlank(message = "Mobile number is required")
-    @Pattern(regexp = "^[0-9]{10}$", message = "Mobile number must be 10 digits")
+    @Pattern(
+        regexp = "^[0-9]{10}$",
+        message = "Mobile number must be a 10-digit Indian mobile number"
+    )
+    @Schema(
+        description = "10-digit Indian mobile number without country code",
+        example = "9876543210"
+    )
     private String mobileNumber;
 
-    @Schema(description = "Customer date of birth in ISO format (YYYY-MM-DD)", example = "1999-08-12")
     @NotBlank(message = "Date of birth is required")
+    @Pattern(
+        regexp = "^\\d{4}-\\d{2}-\\d{2}$",
+        message = "Date of birth must be in YYYY-MM-DD format"
+    )
+    @Schema(
+        description = "Customer date of birth in ISO format (YYYY-MM-DD)",
+        example = "1999-08-12"
+    )
     private String dateOfBirth;
 
     // Getters and Setters
