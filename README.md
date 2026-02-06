@@ -1,41 +1,40 @@
-Customer Profile API
+Customer Profile Service – API Contract (Module 6)
 Overview
 
-Customer Profile API is a Spring Boot REST service that exposes customer profile endpoints for external consumers.
-This project focuses on API contract design, versioning, and Swagger/OpenAPI documentation, without database or business logic implementation.
+This project exposes a Customer Profile REST API intended for external consumers.
+The focus of this module is to design a clear, stable API contract that allows frontend and backend teams to work independently.
 
-The API is designed so frontend and backend teams can work independently using the contract.
+The implementation intentionally avoids database and persistence logic to keep the emphasis on:
 
-Tech Stack
+API structure
 
-Java 17
+Request/response models
 
-Spring Boot
+Validation
 
-Spring Web
+Error handling
 
-Spring Validation
-
-Swagger / OpenAPI (springdoc-openapi)
+Swagger documentation
 
 API Versioning
 
-The API uses path-based versioning.
+The API is versioned using a URI-based strategy:
 
-/api/v1/...
+/api/v1/customers
 
+Why URI versioning?
 
-Why versioning?
+Explicit and easy to understand
 
-Ensures backward compatibility
+Safe for external consumers
 
-Allows future breaking changes without impacting existing consumers
+Allows backward compatibility when introducing breaking changes
 
-Makes API contracts stable and predictable
+Widely used in real-world REST APIs
 
-Only v1 is implemented as part of this assignment.
+Future changes will be introduced under /api/v2 without impacting existing clients.
 
-Available APIs
+Exposed APIs
 1. Create Customer
 
 Endpoint
@@ -44,9 +43,9 @@ POST /api/v1/customers
 
 
 Description
-Creates a customer profile and returns a generated customer ID.
+Creates a new customer profile and returns a system-generated public customer ID.
 
-Request Body (JSON)
+Request Body Example
 
 {
   "firstName": "Nayeem",
@@ -57,7 +56,7 @@ Request Body (JSON)
 }
 
 
-Success Response (201)
+Success Response (201 Created)
 
 {
   "customerId": "CUST-1001",
@@ -66,14 +65,6 @@ Success Response (201)
   "email": "nayeem@gmail.com",
   "mobileNumber": "9876543210",
   "dateOfBirth": "1999-08-12"
-}
-
-
-Validation Error (400)
-
-{
-  "errorCode": "INVALID_REQUEST",
-  "message": "Validation error"
 }
 
 2. Get Customer by ID
@@ -84,13 +75,14 @@ GET /api/v1/customers/{customerId}
 
 
 Description
-Fetches customer profile details using customer ID.
+Fetches customer profile details using a public customer identifier.
 
-Path Parameter
+Path Variable Example
 
-customerId (required)
+/api/v1/customers/CUST-1001
 
-Success Response (200)
+
+Success Response (200 OK)
 
 {
   "customerId": "CUST-1001",
@@ -101,57 +93,80 @@ Success Response (200)
   "dateOfBirth": "1999-08-12"
 }
 
+Error Handling
 
-Not Found (404)
+The API uses a consistent error response structure across all endpoints.
 
+Validation Error (400 Bad Request)
+{
+  "errorCode": "VALIDATION_ERROR",
+  "message": "Invalid request data",
+  "errors": [
+    {
+      "field": "email",
+      "message": "Email format is invalid"
+    },
+    {
+      "field": "mobileNumber",
+      "message": "Mobile number must be 10 digits"
+    }
+  ]
+}
+
+Resource Not Found (404 Not Found)
 {
   "errorCode": "NOT_FOUND",
   "message": "Customer not found"
 }
 
+
+A global exception handler ensures all errors follow this structure and prevents internal details from leaking to consumers.
+
 Swagger / OpenAPI Documentation
 
-Swagger UI is enabled to provide interactive API documentation.
+Swagger UI is enabled to document:
 
-Swagger URL
+API endpoints
 
-http://localhost:8080/swagger-ui.html
+Request and response models
+
+Field-level descriptions
+
+Example payloads
+
+Swagger is designed to be readable by non-developers, including testers and product stakeholders.
+
+Once the application is started, Swagger UI can be accessed at:
+
+/swagger-ui.html
 
 
-Swagger includes:
+(or /swagger-ui/index.html depending on Spring Boot version)
 
-API descriptions
+Design Principles Followed
 
-Request/response schemas
+Clear separation of concerns (Controller, Service, DTO)
 
-Example JSON payloads
+No business logic in controllers
 
-Success and error responses
+No internal database identifiers exposed
 
-The documentation is readable by non-developers.
+Flat and predictable JSON structures
 
-Project Structure
-customer-profile-service
-├── controller
-│   └── CustomerController.java
-├── dto
-│   ├── CreateCustomerRequest.java
-│   ├── CustomerResponse.java
-│   └── ErrorResponse.java
-├── config
-│   └── OpenApiConfig.java
-└── application.properties
+ISO date format (YYYY-MM-DD)
+
+Contract-first API design
+
+Backend and frontend can be developed independently
 
 Notes
 
-No database is used (contract-only implementation)
+Persistence and database integration are intentionally excluded for this module.
 
-No service or repository layers are included
+Dummy data is used to demonstrate API behavior.
 
-Internal IDs are not exposed
-
-API responses are designed for external consumers
+The structure supports easy extension for real database logic in future modules.
 
 Conclusion
 
-This project demonstrates clean API contract design using REST principles, versioning, and Swagger documentation.
+This project demonstrates a clean and maintainable API contract that aligns with real-world REST API standards and supports independent frontend and backend development.
