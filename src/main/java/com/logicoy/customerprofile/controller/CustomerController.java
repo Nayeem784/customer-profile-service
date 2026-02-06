@@ -1,17 +1,18 @@
 package com.logicoy.customerprofile.controller;
 
-import java.util.UUID;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import com.logicoy.customerprofile.dto.CreateCustomerRequest;
 import com.logicoy.customerprofile.dto.CustomerResponse;
 import com.logicoy.customerprofile.dto.ErrorResponse;
+import com.logicoy.customerprofile.service.CustomerService;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 
@@ -20,67 +21,92 @@ import jakarta.validation.Valid;
 /**
  * REST controller exposing Customer Profile APIs.
  *
- * This controller defines the API contract for external consumers.
- * It does not contain any database or business logic.
+ * Responsibilities:
+ * - Handle HTTP requests and responses
+ * - Validate input
+ * - Delegate business logic to service layer
+ *
+ * This class should NOT contain business rules.
  */
 @RestController
 @RequestMapping("/api/v1/customers")
-@Validated
 public class CustomerController {
 
+    // Service dependency (business logic layer)
+    private final CustomerService customerService;
+
+    // Constructor-based dependency injection
+    public CustomerController(CustomerService customerService) {
+        this.customerService = customerService;
+    }
+
     /**
-     * Creates a new customer.
+     * API to create a new customer.
+     *
+     * @param request validated customer creation request
+     * @return created customer response
      */
-    @Operation(summary = "Create a new customer",
-               description = "Creates a customer profile and returns a generated customer ID")
+    @Operation(
+        summary = "Create a new customer",
+        description = "Creates a customer profile and returns a generated customer ID"
+    )
     @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Customer created successfully"),
-        @ApiResponse(responseCode = "400", description = "Validation error")
+        @ApiResponse(
+            responseCode = "201",
+            description = "Customer created successfully",
+            content = @Content(schema = @Schema(implementation = CustomerResponse.class))
+        ),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Validation error",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+        )
     })
     @PostMapping
     public ResponseEntity<CustomerResponse> createCustomer(
             @Valid @RequestBody CreateCustomerRequest request) {
 
-        // Dummy response (no DB, contract-only)
-        CustomerResponse response = new CustomerResponse();
-        response.setCustomerId("CUST-" + UUID.randomUUID());
-        response.setFirstName(request.getFirstName());
-        response.setLastName(request.getLastName());
-        response.setEmail(request.getEmail());
-        response.setMobileNumber(request.getMobileNumber());
-        response.setDateOfBirth(request.getDateOfBirth());
+        // Delegate business logic to service
+        CustomerResponse response = customerService.createCustomer(request);
 
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
+        // Return HTTP 201 Created with response body
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     /**
-     * Retrieves a customer by customer ID.
+     * API to fetch customer details by customer ID.
+     *
+     * @param customerId public customer identifier
+     * @return customer profile details
      */
-    @Operation(summary = "Get customer by ID",
-               description = "Fetches customer profile details using customer ID")
+    @Operation(
+        summary = "Get customer by ID",
+        description = "Fetches customer profile details using customer ID"
+    )
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Customer found"),
-        @ApiResponse(responseCode = "404", description = "Customer not found")
+        @ApiResponse(
+            responseCode = "200",
+            description = "Customer found",
+            content = @Content(schema = @Schema(implementation = CustomerResponse.class))
+        ),
+        @ApiResponse(
+            responseCode = "404",
+            description = "Customer not found",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))
+        )
     })
     @GetMapping("/{customerId}")
-    public ResponseEntity<?> getCustomerById(@PathVariable String customerId) {
+    public ResponseEntity<CustomerResponse> getCustomerById(
+            @Parameter(
+                description = "Public customer identifier",
+                example = "CUST-1001"
+            )
+            @PathVariable String customerId) {
 
-        // Dummy condition for assignment
-        if (!customerId.startsWith("CUST")) {
-            ErrorResponse error = new ErrorResponse();
-            error.setErrorCode("NOT_FOUND");
-            error.setMessage("Customer not found");
-            return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
-        }
+        // Delegate business logic to service
+        CustomerResponse response = customerService.getCustomerById(customerId);
 
-        CustomerResponse response = new CustomerResponse();
-        response.setCustomerId(customerId);
-        response.setFirstName("Nayeem");
-        response.setLastName("Khan");
-        response.setEmail("nayeem@gmail.com");
-        response.setMobileNumber("9876543210");
-        response.setDateOfBirth("1999-08-12");
-
+        // Return HTTP 200 OK
         return ResponseEntity.ok(response);
     }
 }
