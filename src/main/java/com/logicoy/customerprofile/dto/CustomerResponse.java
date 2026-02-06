@@ -11,10 +11,25 @@ import io.swagger.v3.oas.annotations.media.Schema;
  *
  * It exposes only public, client-facing customer information.
  */
-@Schema(description = "Customer response payload")
+@Schema(
+    description = "Customer response payload",
+    example = """
+    {
+      "customerId": "CUST-1001",
+      "firstName": "Nayeem",
+      "lastName": "Khan",
+      "email": "nayeem@gmail.com",
+      "mobileNumber": "9876543210",
+      "dateOfBirth": "1999-08-12"
+    }
+    """
+)
 public class CustomerResponse {
 
-    @Schema(description = "Public customer identifier", example = "CUST-1001")
+    @Schema(
+        description = "System-generated public customer identifier used for future references",
+        example = "CUST-1001"
+    )
     private String customerId;
 
     @Schema(description = "Customer first name", example = "Nayeem")
@@ -29,7 +44,10 @@ public class CustomerResponse {
     @Schema(description = "Customer mobile number", example = "9876543210")
     private String mobileNumber;
 
-    @Schema(description = "Customer date of birth in ISO format (YYYY-MM-DD)", example = "1999-08-12")
+    @Schema(
+        description = "Customer date of birth in ISO format (YYYY-MM-DD)",
+        example = "1999-08-12"
+    )
     private String dateOfBirth;
 
     // Getters and Setters
